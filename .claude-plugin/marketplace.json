@@ -4,12 +4,12 @@
     "name": "Simone Avogadro"
   },
   "metadata": {
-    "description": "Skills for Boomi development: coding conventions and unit testing (database mocked with mockjdbc)"
+    "description": "Skills for Boomi development: house conventions and local mirror, unit testing (database mocked with mockjdbc), known Companion bugs"
   },
   "plugins": [
     {
       "name": "boomi-conventions",
-      "description": "Coding conventions for Boomi components: property prefixes (PP_, D_) and process name prefixes ([S], [UT])",
+      "description": "House way of working on Boomi, chosen per project or per user: naming conventions (PP_, D_, [S], [UT]) and a local git mirror of every downloaded component, with snapshots of what is deployed",
       "source": "./plugins/boomi-conventions"
     },
     {

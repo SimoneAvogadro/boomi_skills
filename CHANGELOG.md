@@ -107,6 +107,23 @@ Each plugin has its own version (in its `.claude-plugin/plugin.json`) and its ow
 
 ## boomi-conventions
 
+### 0.3.0 - 2026-12-02
+
+- The plugin's two differences from the Boomi Companion are now choices the user makes after the difference was
+  explained: `naming` (`house` or `companion`) and `pull_mode` (`mirror` or `companion`). Each is recorded for the
+  project (`.boomi-workflow` in the workspace) or for the user (`~/.config/boomi-skills/workflow.json`); the project
+  wins. New skill `boomi-workflow-setup`, new script `scripts/boomi-workflow-mode.py` (`show`, `set`, `unset`).
+- **Changed**: the naming guard and the session-start statement apply only with `naming: house`. While the setting
+  is not chosen nothing is enforced and the agent is told to ask. To keep the 0.2.0 behaviour everywhere:
+  `boomi-workflow-mode.py set naming house --scope user --explained`.
+- New skill `boomi-local-mirror` with three scripts, read-only towards Boomi: `boomi-mirror.sh` (every downloaded
+  version becomes a commit of the git repo `local-copy/`, with the Boomi author and date; `--sparse`, `--folder`,
+  `--ids-file`, `--dry-run`), `boomi-deployed.sh` (what is deployed in each environment) and
+  `boomi-tag-snapshots.py` (tags `platform/<date>` and `deployed/<ENV>/<date>`). Tested against Boomi Companion
+  1.0.112.
+- With `pull_mode: mirror` a hook reminds the agent when it runs `boomi-component-pull.sh` directly; it never
+  refuses the call.
+
 ### 0.2.0 - 2026-10-25
 
 - `[UT]` name: the tested process's name without its `[S]` prefix, then ` - <scenario>`.
