@@ -1,6 +1,6 @@
 # boomi-skills
 
-Claude Code skills that add **house conventions and unit testing** to Boomi development.
+Claude Code skills that add **a house way of working and unit testing** to Boomi development.
 
 > **An addition, not a replacement.** These skills sit on top of the official
 > [Boomi Companion](https://github.com/OfficialBoomi/boomi-companion), which stays the reference for building,
@@ -10,7 +10,9 @@ Claude Code skills that add **house conventions and unit testing** to Boomi deve
 
 | Plugin | Version | Skill | In one line |
 |---|---|---|---|
-| `boomi-conventions` | 0.2.0 | `boomi-coding-conventions` | Naming rules: `PP_` / `D_` for dynamic properties, `[S]` for subprocesses, `[UT]` for unit tests, a `Unit test` folder next to the code. Where it differs from Companion's examples (`DPP_` / `DDP_`), these win. |
+| `boomi-conventions` | 0.3.0 | `boomi-coding-conventions` | Naming rules: `PP_` / `D_` for dynamic properties, `[S]` for subprocesses, `[UT]` for unit tests, a `Unit test` folder next to the code. Where it differs from Companion's examples (`DPP_` / `DDP_`), these win. |
+| | | `boomi-local-mirror` | Everything downloaded from Boomi is kept in `local-copy/`, a local git repo: one commit per Boomi version with the Boomi author and date, and dated tags for what is on the platform and what is deployed in each environment. Read-only towards Boomi. |
+| | | `boomi-workflow-setup` | The two rows above differ from the Boomi default, so they are a choice: the agent explains the difference once, asks which mode and whether it holds for this project or for all the user's projects, and records the answer. |
 | `boomi-unit-testing` | 1.2.0 | `boomi-unit-testing` | The strategy for unit tests that run inside Boomi: a `[UT]` process calls the `[S]` under test unchanged, and the run fails if a check fails. Build the tests, run them to full coverage, then fix the defects they find with non-regression tests; plus test environment and cleanup. |
 | | | `boomi-unit-testing-database-operations` | Mocks the Database Legacy and V2 connectors at the JDBC level with [mockjdbc](https://github.com/SimoneAvogadro/mockjdbc): only the driver changes, through connection extensions; queries are answered with CSV data from Dynamic Process Properties, and the parameters of every INSERT, UPDATE, DELETE and stored procedure call are recorded for the `[UT]` to check; a statement can be made to fail with the `SQLException` you choose (a lost connection too). |
 | `boomi-companion-known-bugs` | 0.1.0 | `boomi-companion-known-bugs-and-limitations` | Known bugs and limitations of the Boomi Companion, each with the Companion versions where it was seen, the correction and a check: when a newer Companion fixes one, the agent notices and the entry is removed. |
@@ -19,6 +21,29 @@ The `boomi-unit-testing` plugin has one skill per mocked connector next to the s
 
 Priority, from the lowest to the highest: the Boomi Companion (the same for everyone), these skills (specialised for
 unit testing with agents, independent of the project), and project or customer skills, which win over everything.
+
+## A choice, not a default
+
+`boomi-conventions` changes two things compared with the Boomi Companion. Each one is off until the user, told the
+difference, turns it on:
+
+| Setting | House mode | Companion mode (Boomi default) | When it is on |
+|---|---|---|---|
+| `naming` | `house`: `PP_`, `D_`, `[S]`, `[UT]` | `companion`: `DPP_`, `DDP_`, no process prefixes | A hook refuses new non-conforming names |
+| `pull_mode` | `mirror`: downloads go to the git repo `local-copy/` | `companion`: plain pull into `active-development/` | A hook reminds, it never refuses |
+
+The answer is kept at two levels, and the project wins over the user:
+
+- **project**: `.boomi-workflow` in the workspace (can be committed: the rule of that project or customer);
+- **user**: `~/.config/boomi-skills/workflow.json` (the user's way of working, in every project).
+
+While a setting is not chosen, nothing is enforced and the agent asks at the first operation on Boomi components.
+To see or change the choice: `python3 plugins/boomi-conventions/scripts/boomi-workflow-mode.py show` (or ask the
+agent).
+
+Upgrading from 0.2.0: the naming guard was always on; it is now on only after `naming` is set to `house`. To keep
+it everywhere without being asked:
+`python3 <plugin>/scripts/boomi-workflow-mode.py set naming house --scope user --explained`.
 
 The conventions and their reasons are written for people in [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md).
 What changed in each version of each plugin: [CHANGELOG.md](CHANGELOG.md).

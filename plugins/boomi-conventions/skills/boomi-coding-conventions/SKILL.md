@@ -15,6 +15,19 @@ Priority, from the lowest to the highest: the Boomi Companion (the same for ever
 conventions < a project or customer skill, or the workspace `CLAUDE.md`, with its own conventions, which wins over
 both.
 
+**They apply only when the user chose them** (setting `naming: house`, for the project or for all the user's
+projects). The session context says so in a Boomi workspace; otherwise check with `boomi-workflow-mode.py show`
+(see `boomi-workflow-setup`):
+
+| `naming` | What to do |
+|---|---|
+| `house` | Apply everything below |
+| `companion` | The user chose the Companion's names: do not apply the property prefixes or `[S]`, and do not rename |
+| not chosen yet | Load `boomi-workflow-setup`, explain the difference and ask before creating or renaming components |
+
+Another skill that names its own components (the `[UT]` processes of `boomi-unit-testing`) keeps its names in
+every mode.
+
 ## Quick reference
 
 | Element | Convention | Example | Not |
@@ -75,8 +88,8 @@ Companion patterns translate directly: `DPP_FROM_WRAPPER` becomes `PP_FROM_WRAPP
 
 ## The naming guard
 
-The plugin's hook works only in a Boomi workspace (`active-development/`, or a `.env` with `BOOMI_` variables) and
-only on Boomi component XML files: other XML files (Maven, configuration...) and other directories are never
+The plugin's hook works only when the naming setting is `house`, in a Boomi workspace (`active-development/`, or a
+`.env` with `BOOMI_` variables), and only on Boomi component XML files: other XML files (Maven, configuration...) and other directories are never
 checked. It refuses a Write/Edit of a component XML (or a `boomi-component-create.sh`) that introduces a `DPP_` /
 `DDP_` property or a passthrough subprocess without `[S] `. A `DPP_` / `DDP_` name already used by a component of the
 workspace is not new: a new `[S]` or `[UT]` can read or set the properties of the existing processes as they are.

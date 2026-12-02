@@ -87,6 +87,11 @@ An agent can be told the rules in three ways, from the weakest to the strongest:
 | Workspace instructions (`CLAUDE.md`) | Instructions in `CLAUDE.md` take precedence over skills | Must be added to each Boomi workspace (or to the Companion workspace template) |
 | Plugin hooks (installed with the `boomi-conventions` plugin) | At session start, in a Boomi workspace, the agent is told that these conventions win. Before a Write/Edit of a component XML, or before `boomi-component-create.sh`, the call is refused when it introduces a `DPP_`/`DDP_` property or a passthrough subprocess without `[S] `; the agent gets the correct names and retries | Checks only what can be checked mechanically: `[UT]` names and the meaning of a name are left to the skill |
 
+The hooks apply these conventions only when the user chose them: the setting `naming` must be `house`, for the
+project (`.boomi-workflow` in the workspace) or for all the user's projects (`~/.config/boomi-skills/workflow.json`);
+the project wins. With `companion` the Companion's names are used and nothing is checked; while the setting is not
+chosen nothing is checked and the agent explains the difference and asks (skill `boomi-workflow-setup`).
+
 The hooks work only in a Boomi workspace (a directory with `active-development/`, or a `.env` with `BOOMI_`
 variables), and the naming check looks only at Boomi component XML files: other XML files and other projects are
 never checked. It looks only at names **introduced** by a change: names already in a pulled component, or used by any

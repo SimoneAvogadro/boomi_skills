@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """PreToolUse guard for the Boomi naming conventions of the boomi-conventions plugin.
 
-Runs only in a Boomi workspace (see session_context.is_boomi_workspace) and only on Boomi component XML
+Runs only in a Boomi workspace (see session_context.is_boomi_workspace) where the user chose the house naming
+(setting naming = "house" at the project or user level, see workflow_settings.py), and only on Boomi component XML
 files (a <bns:Component> element); every other file is left alone. Denies a tool call that would introduce,
 in a Boomi component XML:
   - a dynamic process / document property named DPP_* / DDP_* (convention: PP_* / D_*);
@@ -21,6 +22,7 @@ import shlex
 import sys
 
 from session_context import is_boomi_workspace
+from workflow_settings import resolve
 
 PROPERTY_RE = re.compile(r"\b(DPP|DDP)_[A-Za-z0-9_]+")
 COMPONENT_RE = re.compile(r"<(?:bns:)?Component\b[^>]*>", re.S)
@@ -132,6 +134,8 @@ def main():
         return 0
     cwd = data.get("cwd") or os.getcwd()
     if not is_boomi_workspace(cwd):
+        return 0
+    if resolve(cwd, "naming")[0] != "house":   # Companion naming chosen, or not chosen yet: nothing is enforced
         return 0
     allow = allowed_names(cwd)
     issues = []

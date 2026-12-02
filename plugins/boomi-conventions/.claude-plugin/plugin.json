@@ -1,7 +1,7 @@
 {
   "name": "boomi-conventions",
-  "description": "Coding conventions for Boomi components: property prefixes (PP_, D_) and process name prefixes ([S], [UT])",
-  "version": "0.2.0",
+  "description": "House way of working on Boomi, chosen per project or per user: naming conventions (PP_, D_, [S], [UT]) and a local git mirror of every downloaded component, with snapshots of what is deployed",
+  "version": "0.3.0",
   "author": {
     "name": "Simone Avogadro"
   },
@@ -9,6 +9,8 @@
   "keywords": [
     "boomi",
     "conventions",
-    "naming"
+    "naming",
+    "mirror",
+    "versioning"
   ]
 }
