@@ -43,9 +43,10 @@
 
 set -euo pipefail
 
-# Scripts of the Boomi Companion: BOOMI_COMPANION_SCRIPTS if set, else the latest installed bc-integration
-# version (the plugin cache drops old versions on update).
-SKILL_SCRIPTS="${BOOMI_COMPANION_SCRIPTS:-$(ls -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/plugins/cache/*/bc-integration/*/skills/boomi-integration/scripts 2>/dev/null | awk -F/ '{print $(NF-3) "\t" $0}' | sort -V | tail -1 | cut -f2- || true)}"
+# Scripts of the Boomi Companion: see companion-path.sh for where they are looked for (set after --project is read).
+# shellcheck source=companion-path.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/companion-path.sh"
+SKILL_SCRIPTS=""
 PROJECT_ROOT="$(pwd)"   # the Boomi workspace: the directory with .env and active-development/ (see --project)
 REPO="${PROJECT_ROOT}/local-copy"
 SLEEP_BETWEEN_PULLS="0.3"   # be polite with the API rate limit
@@ -108,7 +109,7 @@ mapfile -t IDS < <(printf '%s\n' "${PLAIN_IDS[@]}" | awk 'NF && !seen[$0]++')
 # --- Preconditions ---
 cd "$PROJECT_ROOT"   # the skill scripts read ./.env and write to ./active-development
 [[ -f .env ]] || die ".env not found in $PROJECT_ROOT: run from the Boomi workspace or pass --project <dir>"
-[[ -n "$SKILL_SCRIPTS" ]] || die "Boomi Companion (bc-integration) scripts not found: install the plugin or set BOOMI_COMPANION_SCRIPTS"
+SKILL_SCRIPTS="$(companion_scripts_dir "$PROJECT_ROOT")" || die "$(companion_not_found_message "$PROJECT_ROOT")"
 for s in boomi-version-history.sh boomi-component-pull.sh boomi-component-search.sh; do
   [[ -f "${SKILL_SCRIPTS}/$s" ]] || die "Skill script not found: ${SKILL_SCRIPTS}/$s"
 done
