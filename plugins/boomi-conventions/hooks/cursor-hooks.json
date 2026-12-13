@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "python3 hooks/session_context.py --cursor"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "python3 hooks/check_boomi_names.py --cursor",
+        "matcher": "Write"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "python3 hooks/check_boomi_names.py --cursor",
+        "matcher": "boomi-component-create\\.sh"
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "python3 hooks/check_boomi_pull.py --cursor",
+        "matcher": "Shell"
+      }
+    ]
+  }
+}
