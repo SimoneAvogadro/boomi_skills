@@ -4,6 +4,7 @@ Run: python3 -m unittest discover -s plugins/boomi-conventions/tests
 """
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -131,6 +132,39 @@ class InstallCursorTest(unittest.TestCase):
         open(keep, "w").close()
         self.install("--uninstall", ok=False)
         self.assertTrue(os.path.isfile(keep))
+        # nothing was taken apart: the plugin still works, and is still recognised once the file is gone
+        self.assertTrue(os.path.isfile(self.at("boomi-conventions", "skills", "boomi-local-mirror", "SKILL.md")))
+        self.assertNotIn("hooks", self.manifest("boomi-conventions"))
+        os.remove(keep)
+        self.install("--uninstall")
+        self.assertEqual(os.listdir(self.dir), [])
+
+    def test_linked_manifest_directory_is_not_followed(self):
+        """A --no-hooks directory whose .cursor-plugin was replaced by a link (to the clone's, say): removing
+        through it would delete a manifest that is not the script's. A stand-in directory plays the clone."""
+        self.install("--no-hooks")
+        conv = self.at("boomi-conventions")
+        os.remove(os.path.join(conv, ".cursor-plugin", "plugin.json"))
+        os.rmdir(os.path.join(conv, ".cursor-plugin"))
+        real = os.path.join(self.tmp.name, "real manifest dir")
+        os.mkdir(real)
+        open(os.path.join(real, "plugin.json"), "w").close()
+        os.symlink(real, os.path.join(conv, ".cursor-plugin"))
+        self.install("--uninstall", ok=False)
+        self.assertTrue(os.path.isfile(os.path.join(real, "plugin.json")))
+
+    def test_no_hooks_without_jq_keeps_the_current_install(self):
+        self.install()
+        tools = os.path.join(self.tmp.name, "bin")
+        os.mkdir(tools)
+        for tool in ("bash", "sh", "awk", "basename", "dirname", "readlink", "rm", "rmdir", "mkdir", "ln", "sed",
+                     "sort", "ls", "tail", "cut", "cat", "python3", "git"):
+            os.symlink(shutil.which(tool), os.path.join(tools, tool))
+        self.env["PATH"] = tools
+        out = self.install("--no-hooks", ok=False)
+        self.assertIn("jq", out)
+        for name in PLUGINS:
+            self.assertLinked(name)
 
     def test_foreign_symlink_is_left_alone(self):
         os.makedirs(self.dir)

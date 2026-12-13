@@ -5,6 +5,8 @@ Run: python3 -m unittest discover -s plugins/boomi-conventions/tests
 import json
 import os
 import re
+import subprocess
+import tempfile
 import unittest
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -63,9 +65,36 @@ class CursorHooksFileTest(unittest.TestCase):
                     "beforeShellExecution": "check_boomi_names.py", "postToolUse": "check_boomi_pull.py"}
         for event, entries in self.hooks["hooks"].items():
             self.assertEqual(len(entries), 1, event)
-            self.assertEqual(entries[0]["command"], f"python3 hooks/{expected[event]} --cursor")
+            fallback = "{}" if event in ("sessionStart", "postToolUse") else '{"permission":"allow"}'
+            self.assertEqual(entries[0]["command"],
+                             f'python3 "${{CURSOR_PLUGIN_ROOT:-.}}/hooks/{expected[event]}" --cursor || echo \'{fallback}\'')
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "hooks", expected[event])))
             self.assertNotIn("failClosed", entries[0])   # a broken hook must never block Cursor
+
+    def run_command(self, event, payload, cwd, root=None):
+        env = {k: v for k, v in os.environ.items() if k != "CURSOR_PLUGIN_ROOT"}
+        env["BOOMI_SKILLS_CONFIG_DIR"] = os.path.join(cwd, "no-user-settings")   # never the real ~/.config
+        if root:
+            env["CURSOR_PLUGIN_ROOT"] = root
+        p = subprocess.run(["sh", "-c", self.hooks["hooks"][event][0]["command"]], input=json.dumps(payload),
+                           capture_output=True, text=True, cwd=cwd, env=env)
+        return p.returncode, json.loads(p.stdout)
+
+    def test_commands_never_block_when_the_script_cannot_start(self):
+        """Run from a directory that is not the plugin's and without CURSOR_PLUGIN_ROOT, python3 fails with exit
+        code 2, which Cursor reads as a deny: the command must turn that into 'no objection'."""
+        with tempfile.TemporaryDirectory() as elsewhere:
+            for event in self.hooks["hooks"]:
+                expected = {} if event in ("sessionStart", "postToolUse") else {"permission": "allow"}
+                self.assertEqual(self.run_command(event, {}, elsewhere), (0, expected), event)
+
+    def test_commands_find_the_plugin_by_its_root_or_by_the_working_directory(self):
+        with tempfile.TemporaryDirectory() as ws:
+            os.mkdir(os.path.join(ws, "active-development"))
+            for cwd, root in ((ws, PLUGIN), (PLUGIN, None)):
+                code, out = self.run_command("sessionStart", {"workspace_roots": [ws]}, cwd, root)
+                self.assertEqual(code, 0)
+                self.assertIn("boomi-workflow-setup", out["additional_context"])
 
     def test_matchers(self):
         h = self.hooks["hooks"]

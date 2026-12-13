@@ -104,6 +104,8 @@ def candidate_texts(tool, tool_input, cwd):
         path = tool_input.get("file_path", "")
         if not path.endswith(".xml"):
             return
+        if not os.path.isabs(path):   # relative to the workspace, not to the directory the hook runs in
+            path = os.path.join(cwd or ".", path)
         old = read_text(path)
         if tool == "Write" and "content" in tool_input:
             yield path, tool_input.get("content", ""), old

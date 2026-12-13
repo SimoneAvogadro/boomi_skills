@@ -3,24 +3,24 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "python3 hooks/session_context.py --cursor"
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT:-.}/hooks/session_context.py\" --cursor || echo '{}'"
       }
     ],
     "preToolUse": [
       {
-        "command": "python3 hooks/check_boomi_names.py --cursor",
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT:-.}/hooks/check_boomi_names.py\" --cursor || echo '{\"permission\":\"allow\"}'",
         "matcher": "Write"
       }
     ],
     "beforeShellExecution": [
       {
-        "command": "python3 hooks/check_boomi_names.py --cursor",
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT:-.}/hooks/check_boomi_names.py\" --cursor || echo '{\"permission\":\"allow\"}'",
         "matcher": "boomi-component-create\\.sh"
       }
     ],
     "postToolUse": [
       {
-        "command": "python3 hooks/check_boomi_pull.py --cursor",
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT:-.}/hooks/check_boomi_pull.py\" --cursor || echo '{}'",
         "matcher": "Shell"
       }
     ]

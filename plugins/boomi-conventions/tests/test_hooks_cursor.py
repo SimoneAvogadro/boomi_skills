@@ -63,6 +63,17 @@ class CursorNamesTest(CursorWorkspace):
         p = self.put("p.xml", GOOD)
         self.assertDenied(self.write({"file_path": p, "old_string": "PP_A", "new_string": "DPP_A"}))
 
+    def test_relative_path_is_read_from_the_workspace(self):
+        """A legacy name already in the file is not new, also when the tool gives the path relative to the
+        workspace (the hook itself runs in the plugin directory)."""
+        legacy = process_xml("Foo", prop="DPP_OLD")
+        os.makedirs(os.path.join(self.cwd, "active-development", "process"))
+        rel = os.path.join("active-development", "process", "p.xml")
+        self.put(rel, legacy)
+        self.assertEqual(self.write({"path": rel, "contents": legacy + " "}), ALLOW)
+        self.assertEqual(self.write({"path": rel, "old_string": "<shapes>", "new_string": "<shapes> "}), ALLOW)
+        self.assertDenied(self.write({"path": rel, "contents": legacy.replace("DPP_OLD", "DPP_NEW")}), "PP_NEW")
+
     def test_write_conforming_prints_allow(self):
         self.assertEqual(self.write({"file_path": self.path(), "content": GOOD}), ALLOW)
 

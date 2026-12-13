@@ -90,7 +90,7 @@ point into it.
 
 | | |
 |---|---|
-| Update | `git -C ~/boomi_skills pull`, then reload Cursor |
+| Update | `git -C ~/boomi_skills pull`, then reload Cursor (after `--no-hooks`, run the script again with `--no-hooks`) |
 | Without hooks | `~/boomi_skills/install-cursor.sh --no-hooks`: skills and scripts only. Use it if a hook gets in your way; run the script again without the option to put the hooks back |
 | Remove | `~/boomi_skills/install-cursor.sh --uninstall` |
 
@@ -112,11 +112,12 @@ A team on a Cursor Teams or Enterprise plan can import the repo as a team market
    Open the workspace in Cursor and start an agent chat: the agent should state the working mode, or ask which one
    you want.
 2. Ask the agent to run `ls`, then to edit a file: Cursor should ask for approval exactly as it did before the
-   install.
+   install. Do the same once in a project that has nothing to do with Boomi: the edit must go through.
 3. Choose the house naming, then ask the agent to create a process with a property named `DPP_TEST`: the agent
    should be refused and told to use `PP_TEST`.
 4. Send `~/.config/boomi-skills/hook-debug.jsonl` to the maintainer: it holds what Cursor really sent to the hooks
-   (file paths and file contents of that session included, so look at it first). Delete the file to switch the
+   (file paths, file contents and the fields Cursor adds to every call, such as your account's email address, so
+   look at it first). Delete the file to switch the
    dump off.
 
 If anything blocks your work: `install-cursor.sh --no-hooks`.

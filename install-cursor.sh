@@ -48,30 +48,53 @@ is_ours() {
   fi
 }
 
-# Remove an entry is_ours accepted. The --no-hooks directory is taken apart piece by piece (two links, a
-# manifest, the marker) and never removed recursively: a file the user added there makes rmdir fail, and stays.
+# Is the --no-hooks directory $1 exactly what install_without_hooks makes (two links, a real .cursor-plugin with
+# only the manifest, the marker)? Anything else in it is the user's, and then nothing is removed.
+only_our_pieces() {
+  local path="$1" entry
+  for entry in "$path"/* "$path"/.[!.]* "$path"/..?*; do
+    [[ -e "$entry" || -L "$entry" ]] || continue
+    case "$(basename "$entry")" in
+      skills|scripts) [[ -L "$entry" ]] || return 1 ;;
+      "$MARKER")      [[ -f "$entry" && ! -L "$entry" ]] || return 1 ;;
+      .cursor-plugin) [[ -d "$entry" && ! -L "$entry" ]] || return 1 ;;
+      *)              return 1 ;;
+    esac
+  done
+  for entry in "$path"/.cursor-plugin/* "$path"/.cursor-plugin/.[!.]* "$path"/.cursor-plugin/..?*; do
+    [[ -e "$entry" || -L "$entry" ]] || continue
+    [[ "$(basename "$entry")" == "plugin.json" && -f "$entry" && ! -L "$entry" ]] || return 1
+  done
+}
+
+# Remove an entry is_ours accepted; returns 1, removing nothing, when the --no-hooks directory holds something
+# else. That directory is taken apart piece by piece and never removed recursively.
 remove_ours() {
   local path="${1:?}"
   if [[ -L "$path" ]]; then
     rm -f -- "${path:?}"
     return 0
   fi
+  only_our_pieces "$path" || return 1
   local piece
   for piece in skills scripts .cursor-plugin/plugin.json "$MARKER"; do
     rm -f -- "${path:?}/${piece:?}"
   done
-  rmdir -- "${path:?}/.cursor-plugin" "${path:?}" 2>/dev/null
+  rmdir -- "${path:?}/.cursor-plugin" "${path:?}"
 }
 
 install_without_hooks() {
   local src="$1" path="$2"
-  command -v jq >/dev/null || die "--no-hooks needs jq"
   mkdir -p "$path/.cursor-plugin"
   : > "$path/$MARKER"
   jq 'del(.hooks)' "$src/.cursor-plugin/plugin.json" > "$path/.cursor-plugin/plugin.json"
   ln -s "$src/skills" "$path/skills"
   ln -s "$src/scripts" "$path/scripts"
 }
+
+if [[ "$MODE" == "install" ]] && ! $HOOKS; then   # before anything is removed
+  command -v jq >/dev/null || die "--no-hooks needs jq (brew install jq): nothing was changed"
+fi
 
 FAILED=0
 DONE=()
