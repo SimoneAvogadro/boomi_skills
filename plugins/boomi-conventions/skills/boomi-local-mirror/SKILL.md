@@ -37,7 +37,7 @@ bash <scripts>/boomi-mirror.sh --dry-run --reason "..." --folder "..."
 | `<type>/<componentId>.xml` | The component. The path never changes when the component is renamed in Boomi |
 | `MANIFEST.tsv` | One row per component: type, id, name, version, branch, modified date and user, path |
 | Commit author and date | The Boomi `modifiedBy` and `modifiedDate` of that version |
-| Commit trailers | `Boomi-Component-Id`, `Boomi-Version`, `Boomi-Name`, `Boomi-Type`, `Boomi-Branch`, `Pulled-For` (the `--reason`) |
+| Commit trailers | `Boomi-Component-Id`, `Boomi-Version`, `Boomi-Name`, `Boomi-Type`, `Boomi-Branch`, `Boomi-Modified-By`, `Boomi-Modified-Date`, `Pulled-For` (the `--reason`) |
 
 ## Downloading
 
