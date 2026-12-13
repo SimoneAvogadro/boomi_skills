@@ -13,14 +13,15 @@ any other component XML of the workspace (active-development/), are left alone, 
 and the components that read or set their properties keep working. Names listed in .boomi-naming-allow
 (one per line, in the project directory) are always accepted.
 
-Reads the hook JSON from stdin; prints a deny decision as JSON on stdout, nothing otherwise.
+Reads the hook JSON from stdin; prints a deny decision as JSON on stdout, nothing otherwise. With --cursor it
+reads and answers in Cursor's hook format (see hook_io.py), where "nothing" is an explicit allow.
 """
-import json
 import os
 import re
 import shlex
 import sys
 
+import hook_io
 from session_context import is_boomi_workspace
 from workflow_settings import resolve
 
@@ -104,9 +105,11 @@ def candidate_texts(tool, tool_input, cwd):
         if not path.endswith(".xml"):
             return
         old = read_text(path)
-        if tool == "Write":
+        if tool == "Write" and "content" in tool_input:
             yield path, tool_input.get("content", ""), old
             return
+        if tool == "Write" and not ("edits" in tool_input or "old_string" in tool_input):
+            return   # a write whose new text the hook was not given (Cursor): nothing to judge
         edits = tool_input.get("edits") or [tool_input]
         new = old
         for e in edits:
@@ -127,19 +130,15 @@ def candidate_texts(tool, tool_input, cwd):
                 yield path, read_text(path), ""   # a created component is new as a whole
 
 
-def main():
-    try:
-        data = json.load(sys.stdin)
-    except ValueError:
-        return 0
-    cwd = data.get("cwd") or os.getcwd()
+def main(call):
+    cwd = call.cwd
     if not is_boomi_workspace(cwd):
-        return 0
+        return False
     if resolve(cwd, "naming")[0] != "house":   # Companion naming chosen, or not chosen yet: nothing is enforced
-        return 0
+        return False
     allow = allowed_names(cwd)
     issues = []
-    for path, new, old in candidate_texts(data.get("tool_name", ""), data.get("tool_input") or {}, cwd):
+    for path, new, old in candidate_texts(call.tool, call.tool_input, cwd):
         if not is_component(new):
             continue
         existing = lambda p=path: workspace_property_names(cwd, p)
@@ -151,11 +150,10 @@ def main():
                   "(set or read by a process that is not here, agreed with another team, read by a library) "
                   f"must not be renamed: add it to {ALLOW_FILE} in the project directory, retry, and tell the "
                   "user which names you added.")
-        json.dump({"hookSpecificOutput": {"hookEventName": "PreToolUse",
-                                          "permissionDecision": "deny",
-                                          "permissionDecisionReason": reason}}, sys.stdout)
-    return 0
+        hook_io.deny(call, call.wording(reason))
+        return True
+    return False
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(hook_io.run(main, permission_hook=True))
