@@ -1,19 +1,21 @@
 ---
 name: boomi-companion-known-bugs-and-limitations
-description: Use when working with the Boomi Companion skill (bc-integration:boomi-integration) - before writing a Database V2 UPDATE operation, before declaring process extensions (connection overrides), or when a Companion script is needed for environments, environment extensions on another environment, or deleting components. Lists known bugs and limitations of specific Companion versions, with the correction and a check to tell whether a newer version fixed them.
+description: Use when working with the Boomi Companion skill (boomi-integration; bc-integration:boomi-integration in Claude Code) - before writing a Database V2 UPDATE operation, before declaring process extensions (connection overrides), or when a Companion script is needed for environments, environment extensions on another environment, or deleting components. Lists known bugs and limitations of specific Companion versions, with the correction and a check to tell whether a newer version fixed them.
 ---
 
 # Boomi Companion: known bugs and limitations
 
-Bugs and limitations found in the Boomi Companion skill (`bc-integration:boomi-integration`) while using it, each
+Bugs and limitations found in the Boomi Companion skill (`boomi-integration`; `bc-integration:boomi-integration` in Claude Code) while using it, each
 with the Companion versions where it was seen, the correction, and a check. The list is temporary: an entry goes
 away when a Companion release fixes it.
 
 ## How to use an entry
 
-1. **Installed version**: `cat <companion skill dir>/VERSION` (the skill dir is `.../bc-integration/<version>/skills/
-   boomi-integration/`; the installed one is the `installPath` of `bc-integration@boomi-companion` in
-   `~/.claude/plugins/installed_plugins.json`).
+1. **Installed version**: `cat <companion skill dir>/VERSION`. The skill dir is the directory of the Companion's
+   `SKILL.md` as your tool loaded it: in Cursor, Codex or OpenCode the clone (`~/.cursor/skills/boomi-integration/`,
+   `~/.agents/skills/boomi-integration/` or the same under the project); in Claude Code
+   `.../bc-integration/<version>/skills/boomi-integration/`, the `installPath` of `bc-integration@boomi-companion` in
+   `~/.claude/plugins/installed_plugins.json`.
 2. **Installed version not newer than "Last checked"**: the entry applies. Follow the correction instead of the
    Companion text.
 3. **Installed version newer**: run the entry's **Check**.

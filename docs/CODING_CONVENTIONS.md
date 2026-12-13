@@ -68,13 +68,13 @@ calls the `[S]` that does the work, so the logic can be tested on its own.
 
 ## 4. Relation with Boomi Companion
 
-The Boomi Companion skill (`bc-integration:boomi-integration`) is the reference for the XML of every Boomi component;
+The Boomi Companion skill (`boomi-integration`; `bc-integration:boomi-integration` in Claude Code) is the reference for the XML of every Boomi component;
 its documentation and examples use `DPP_` and `DDP_` and give no rule for process names. These conventions replace
 only the naming: everything else in the Companion stays valid. When an example from the Companion is reused, its
 names are translated (`DPP_FROM_WRAPPER` → `PP_FROM_WRAPPER`).
 
 The order of priority, from the lowest to the highest: the Boomi Companion (the same for everyone who uses Boomi),
-these conventions, and a project or customer skill (or the workspace `CLAUDE.md`) with its own conventions, which wins
+these conventions, and a project or customer skill (or the project instructions: `CLAUDE.md`, `AGENTS.md`, Cursor rules) with its own conventions, which wins
 over both.
 
 ## 5. How the conventions are enforced

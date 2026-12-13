@@ -8,11 +8,13 @@ For each of the two settings (naming, pull_mode):
   chosen, non-Companion mode  the rule is stated, with the level it comes from
   chosen, Companion mode      nothing is said: the Boomi Companion applies as it is
   not chosen yet              the agent is told to explain the difference and ask (skill boomi-workflow-setup)
+
+With --cursor it reads and answers in Cursor's hook format (see hook_io.py).
 """
-import json
 import os
 import sys
 
+import hook_io
 from workflow_settings import resolve
 
 PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -77,19 +79,15 @@ def context(cwd):
     return "\n\n".join(parts)
 
 
-def main():
-    try:
-        data = json.load(sys.stdin)
-    except ValueError:
-        data = {}
-    cwd = data.get("cwd") or os.getcwd()
+def main(call):
+    cwd = call.cwd
     if is_boomi_workspace(cwd):
         text = context(cwd)
         if text:
-            json.dump({"hookSpecificOutput": {"hookEventName": "SessionStart",
-                                              "additionalContext": text}}, sys.stdout)
-    return 0
+            hook_io.context(call, "SessionStart", call.wording(text))
+            return True
+    return False
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(hook_io.run(main, permission_hook=False, session_hook=True))

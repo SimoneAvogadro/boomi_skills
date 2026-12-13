@@ -1,10 +1,17 @@
 # Changelog
 
-Each plugin has its own version (in its `.claude-plugin/plugin.json`) and its own section. Releases are tagged
+Each plugin has its own version (in its `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`, kept equal by a test) and its own section. Releases are tagged
 `<plugin>-<version>`. Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
 ## boomi-unit-testing
+
+### 1.3.0 - 2026-12-13
+
+- The plugin installs in Cursor too (`.cursor-plugin/plugin.json`, see the README) and its skills load in OpenCode.
+- Skill texts no longer assume Claude Code: the Boomi Companion skill is named `boomi-integration`
+  (`bc-integration:boomi-integration` in Claude Code) and the project's own instructions are `CLAUDE.md`,
+  `AGENTS.md` or Cursor rules.
 
 ### 1.2.0 - 2026-10-29
 
@@ -107,6 +114,27 @@ Each plugin has its own version (in its `.claude-plugin/plugin.json`) and its ow
 
 ## boomi-conventions
 
+### 0.4.0 - 2026-12-13
+
+- **Cursor** (desktop app): the plugin installs as a native Cursor plugin (`.cursor-plugin/plugin.json`,
+  `hooks/cursor-hooks.json`) with `./install-cursor.sh` from a clone of the repo. The naming guard, the pull
+  reminder and the session message answer in Cursor's hook format when started with `--cursor`; in Cursor the pull
+  reminder arrives after the pull, not before. Built from Cursor's documentation: **not yet verified on a real
+  Cursor**, see "Status" in the README. `install-cursor.sh --no-hooks` installs the skills and scripts without the
+  hooks.
+- **OpenCode**: the skills load from a clone (one line in `opencode.json`); no hooks there.
+- `boomi-mirror.sh` and `boomi-deployed.sh` find the Boomi Companion also where Cursor, Codex and OpenCode users
+  have it (the `boomi-integration` skill cloned into `.cursor/skills`, `.agents/skills`, `.claude/skills` or
+  `.opencode/skills`, in the workspace or in the home directory). `BOOMI_COMPANION_SCRIPTS` and the Claude Code
+  plugin cache still come first. When nothing is found, the error lists the places.
+- **Fixed**: `boomi-mirror.sh` and `boomi-deployed.sh` needed bash 4 and did not start with the bash 3.2 of macOS.
+  Checked statically only (no bash 3.2 where the tests run).
+- Debug dump of the hooks: with `BOOMI_HOOK_DEBUG=<file>`, or when `~/.config/boomi-skills/hook-debug.jsonl` exists,
+  every hook appends the payload it received, to check what a tool really sends.
+- `boomi-local-mirror` skill: the commit trailers `Boomi-Modified-By` and `Boomi-Modified-Date`, which the mirror
+  already wrote, are listed. Skill texts no longer assume Claude Code.
+- Claude Code: no change in behaviour.
+
 ### 0.3.0 - 2026-12-02
 
 - The plugin's two differences from the Boomi Companion are now choices the user makes after the difference was
@@ -140,6 +168,12 @@ Each plugin has its own version (in its `.claude-plugin/plugin.json`) and its ow
   and a pre-write naming guard as plugin hooks.
 
 ## boomi-companion-known-bugs
+
+### 0.2.0 - 2026-12-13
+
+- The plugin installs in Cursor too (`.cursor-plugin/plugin.json`, see the README) and its skill loads in OpenCode.
+- "Installed version" says where the Companion skill directory is when the Companion is a cloned skill (Cursor,
+  Codex, OpenCode) and not the Claude Code plugin.
 
 ### 0.1.0 - 2026-10-25
 

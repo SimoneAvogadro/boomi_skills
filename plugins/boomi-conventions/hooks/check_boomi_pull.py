@@ -6,12 +6,13 @@ the Companion's boomi-component-pull.sh directly, it adds a reminder to the agen
 the call: in mirror mode a plain pull is discouraged, not forbidden (a file about to be modified and pushed
 is pulled into active-development/ as the Companion expects).
 
-Reads the hook JSON from stdin; prints the advice as JSON on stdout, nothing otherwise.
+Reads the hook JSON from stdin; prints the advice as JSON on stdout, nothing otherwise. With --cursor it reads
+and answers in Cursor's hook format (see hook_io.py); there it is wired to postToolUse, because Cursor documents
+no way to add context to an allowed command before it runs, so the reminder arrives after the pull.
 """
-import json
-import os
 import sys
 
+import hook_io
 from session_context import MIRROR_SCRIPT, is_boomi_workspace
 from workflow_settings import resolve
 
@@ -25,22 +26,18 @@ ADVICE = (
 )
 
 
-def main():
-    try:
-        data = json.load(sys.stdin)
-    except ValueError:
-        return 0
-    if data.get("tool_name") != "Bash":
-        return 0
-    command = (data.get("tool_input") or {}).get("command", "")
+def main(call):
+    if call.tool != "Bash":
+        return False
+    command = call.tool_input.get("command", "")
     if PULL_SCRIPT not in command:
-        return 0
-    cwd = data.get("cwd") or os.getcwd()
+        return False
+    cwd = call.cwd
     if is_boomi_workspace(cwd) and resolve(cwd, "pull_mode")[0] == "mirror":
-        json.dump({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": ADVICE}},
-                  sys.stdout)
-    return 0
+        hook_io.context(call, "PreToolUse", call.wording(ADVICE))
+        return True
+    return False
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(hook_io.run(main, permission_hook=False))

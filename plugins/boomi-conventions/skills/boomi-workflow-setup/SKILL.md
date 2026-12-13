@@ -7,7 +7,7 @@ description: Use when the session context says a Boomi working mode is not chose
 
 ## Overview
 
-The `boomi-conventions` plugin works differently from the Boomi Companion (`bc-integration:boomi-integration`) in
+The `boomi-conventions` plugin works differently from the Boomi Companion (skill `boomi-integration`; `bc-integration:boomi-integration` in Claude Code) in
 two ways. Neither is applied until the user has been told the difference and has chosen. The choice is recorded,
 so the question is asked once.
 
@@ -49,7 +49,7 @@ in the same round):
 2. **Scope**: this project or customer only, or all the user's projects.
 
 Evidence in the workspace is a hint to mention, not an answer: a `local-copy/` git repo, components that already
-use `PP_` or `DPP_`, a `CLAUDE.md` that states conventions. The user decides.
+use `PP_` or `DPP_`, project instructions (`CLAUDE.md`, `AGENTS.md`, Cursor rules) that state conventions. The user decides.
 
 Choose the scope with them like this: a rule the customer or the team imposes is a **project** choice (the file can
 be committed, so everyone who works on the project gets it); the user's own way of working is a **user** choice. A
@@ -58,7 +58,8 @@ project choice always wins over the user's, in both directions.
 ## Recording the answer
 
 The script is in the plugin's `scripts/` directory, two levels above this skill's base directory
-(`<base>/../../scripts/`); the session-start context prints its absolute path. Run it from the workspace directory.
+(`<base>/../../scripts/`); where the tool has session hooks (Claude Code, Cursor) the
+session-start context prints its absolute path. Run it from the workspace directory.
 
 ```bash
 python3 <scripts>/boomi-workflow-mode.py show

@@ -22,9 +22,10 @@
 
 set -euo pipefail
 
-# Scripts of the Boomi Companion: BOOMI_COMPANION_SCRIPTS if set, else the latest installed bc-integration
-# version (the plugin cache drops old versions on update).
-SKILL_DIR="${BOOMI_COMPANION_SCRIPTS:-$(ls -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/plugins/cache/*/bc-integration/*/skills/boomi-integration/scripts 2>/dev/null | awk -F/ '{print $(NF-3) "\t" $0}' | sort -V | tail -1 | cut -f2- || true)}"
+# Scripts of the Boomi Companion: see companion-path.sh for where they are looked for (set after --project is read).
+# shellcheck source=companion-path.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/companion-path.sh"
+SKILL_DIR=""
 PROJECT_ROOT="$(pwd)"   # the Boomi workspace: the directory with .env and active-development/ (see --project)
 
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -44,7 +45,8 @@ OUT="$(cd "$OUT" && pwd)"
 
 cd "$PROJECT_ROOT"
 [[ -f .env ]] || die ".env not found in $PROJECT_ROOT: run from the Boomi workspace or pass --project <dir>"
-[[ -n "$SKILL_DIR" && -f "${SKILL_DIR}/boomi-common.sh" ]] || die "Boomi Companion (bc-integration) boomi-common.sh not found: install the plugin or set BOOMI_COMPANION_SCRIPTS"
+SKILL_DIR="$(companion_scripts_dir "$PROJECT_ROOT")" || die "$(companion_not_found_message "$PROJECT_ROOT")"
+[[ -f "${SKILL_DIR}/boomi-common.sh" ]] || die "boomi-common.sh not found in the Boomi Companion scripts: ${SKILL_DIR}"
 # shellcheck source=/dev/null
 source "${SKILL_DIR}/boomi-common.sh"
 load_env
@@ -86,8 +88,9 @@ jq -s 'add // []' "$pages" > "$OUT/deployed_packages.json"
 echo ">> Active deployments: $(jq 'length' "$OUT/deployed_packages.json")"
 
 # 3) Manifest of each deployed package
-mapfile -t PKGS < <(jq -r '.[].packageId' "$OUT/deployed_packages.json" | sort -u)
-for p in "${PKGS[@]}"; do
+PKGS=()   # filled by a read loop: macOS has bash 3.2
+while IFS= read -r p; do PKGS+=("$p"); done < <(jq -r '.[].packageId' "$OUT/deployed_packages.json" | sort -u)
+for p in ${PKGS[@]+"${PKGS[@]}"}; do
   f="$OUT/manifests/$p.json"
   [[ -s "$f" ]] && continue
   api_read GET "PackagedComponentManifest/$p"
