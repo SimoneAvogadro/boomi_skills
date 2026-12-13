@@ -208,6 +208,20 @@ class DebugDumpTest(CursorWorkspace):
         self.assertEqual(lines[0]["hook"], "check_boomi_names.py")
         self.assertEqual(json.loads(lines[0]["payload"]), {"cwd": self.cwd, **payload})
 
+    def test_debug_dump_switched_on_by_a_file(self):
+        """Without the variable (a desktop app is not started from a shell): the file hook-debug.jsonl in the
+        user-level settings directory, when it exists, receives the dump."""
+        payload = {"tool_name": "Write", "tool_input": {"file_path": self.path(), "content": GOOD}}
+        env = {"BOOMI_HOOK_DEBUG": ""}
+        self.cursor("check_boomi_names.py", payload, env=env)
+        self.assertEqual(os.listdir(self.config), [])            # no file, no dump: it is never created
+        dump = os.path.join(self.config, "hook-debug.jsonl")
+        open(dump, "w").close()
+        self.cursor("check_boomi_names.py", payload, env=env)
+        self.cursor("session_context.py", {}, env=env)
+        with open(dump, encoding="utf-8") as f:
+            self.assertEqual([json.loads(line)["hook"] for line in f], ["check_boomi_names.py", "session_context.py"])
+
     def test_debug_dump_unwritable_is_ignored(self):
         out = self.write({"file_path": self.path(), "content": GOOD},
                          env={"BOOMI_HOOK_DEBUG": os.path.join(self.dir.name, "missing", "x.jsonl")})

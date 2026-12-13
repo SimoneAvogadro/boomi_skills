@@ -8,15 +8,15 @@ description: Use when creating, naming or modifying Boomi components - processes
 ## Overview
 
 House naming rules for Boomi components. They **override the defaults of the Boomi Companion skill**
-(`bc-integration:boomi-integration`), whose references and examples use `DPP_` / `DDP_`: when you copy an
+(skill `boomi-integration`; `bc-integration:boomi-integration` in Claude Code), whose references and examples use `DPP_` / `DDP_`: when you copy an
 example from there, rename it with the prefixes below.
 
 Priority, from the lowest to the highest: the Boomi Companion (the same for everyone who uses Boomi) < these
-conventions < a project or customer skill, or the workspace `CLAUDE.md`, with its own conventions, which wins over
+conventions < a project or customer skill, or the project instructions (`CLAUDE.md`, `AGENTS.md`, Cursor rules), with its own conventions, which wins over
 both.
 
 **They apply only when the user chose them** (setting `naming: house`, for the project or for all the user's
-projects). The session context says so in a Boomi workspace; otherwise check with `boomi-workflow-mode.py show`
+projects). The session context says so in a Boomi workspace (Claude Code and Cursor); otherwise check with `boomi-workflow-mode.py show`
 (see `boomi-workflow-setup`):
 
 | `naming` | What to do |

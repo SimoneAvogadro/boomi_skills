@@ -16,7 +16,8 @@ This mode replaces the Companion's plain pull only for the user who chose it (`p
 `boomi-workflow-mode.py show` before using it; if it is not chosen yet, ask first.
 
 The scripts are in the plugin's `scripts/` directory, two levels above this skill's base directory
-(`<base>/../../scripts/`); the session-start context prints the absolute path. Run them from the workspace
+(`<base>/../../scripts/`); where the tool has session hooks (Claude Code, Cursor) the
+session-start context prints the absolute path. Run them from the workspace
 directory (the one with `.env`), or pass `--project <dir>`. They need the Boomi Companion installed, `jq` and `git`.
 
 ## Quick reference

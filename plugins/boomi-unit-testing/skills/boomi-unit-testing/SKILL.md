@@ -24,7 +24,7 @@ test with your own Boomi knowledge, with the rules of this skill (the `[S]` unch
 ends in an Exception). Everything else in the `[UT]` (input documents and properties, the logic, the documents the
 `[S]` returns) is built the same way.
 
-**REQUIRED BACKGROUND:** `bc-integration:boomi-integration` for the XML of each shape and the push/deploy/execute
+**REQUIRED BACKGROUND:** the Boomi Companion skill `boomi-integration` (`bc-integration:boomi-integration` in Claude Code) for the XML of each shape and the push/deploy/execute
 scripts. Names (`[S]`, `[UT]`, `PP_`, `D_`, the `Unit test` folder) follow `boomi-coding-conventions`, or the
 project's own conventions when there are any.
 
@@ -32,9 +32,9 @@ project's own conventions when there are any.
 
 From the lowest priority to the highest:
 
-1. **Boomi Companion** (`bc-integration:boomi-integration`): the same for everyone who uses Boomi.
+1. **Boomi Companion** (`boomi-integration`): the same for everyone who uses Boomi.
 2. **These skills** (unit testing, conventions): specialised for unit testing with agents, independent of the project.
-3. **Project or customer skills** (and the workspace `CLAUDE.md`): when one covers the same topic (naming, a unit-test
+3. **Project or customer skills** (and the project instructions: `CLAUDE.md`, `AGENTS.md`, Cursor rules): when one covers the same topic (naming, a unit-test
    strategy agreed by contract...), it wins over everything else.
 
 ## Talking to the user
@@ -323,7 +323,7 @@ the user and wait. Bodies that work (an empty `and` group is rejected with HTTP 
 `unit-test-environment=<environment id>` (written by an earlier session, or by the user) is the choice: do not list
 the candidates again and do not ask. Before the first deploy of the session, run only step 3 (conflicts) on that
 environment, for the connections of this session; a new conflict is the only reason to ask the user again. The same
-holds when the project's instructions (workspace `CLAUDE.md`, a project skill) name the unit-test environment: write
+holds when the project's instructions (`CLAUDE.md`, `AGENTS.md`, Cursor rules, a project skill) name the unit-test environment: write
 it in `.boomi-unit-testing` and go on.
 
 1. **Candidates**: list the environments of the account (`POST Environment/query`) and keep those classified `TEST`
@@ -398,12 +398,12 @@ it in `.boomi-unit-testing` and go on.
 ## Fixing the processes (level 3)
 
 This section is the loop and its reports only. How to change, push and deploy a process, and what to do with an
-unknown connector or platform behaviour, is the Companion's (`bc-integration:boomi-integration`, including its
+unknown connector or platform behaviour, is the Companion's (`boomi-integration`, including its
 problem-solving guide).
 
 **Report and ask.** When level 2 is complete, report every defect of the defect list: `[S]`, failing `[UT]`, expected
 vs actual, cause, proposed fix and the components it touches. An answer already given counts: the request ("write the
-tests and fix what they find"), the project's instructions (workspace `CLAUDE.md`, a project skill) or
+tests and fix what they find"), the project's instructions (`CLAUDE.md`, `AGENTS.md`, Cursor rules, a project skill) or
 `.boomi-unit-testing` (below). Report and go on as it says. Otherwise ask the user with AskUserQuestion:
 
 - **track them in a bug tracker?** Only when the session has one: look first at the connectors and MCP servers
@@ -419,7 +419,7 @@ defects and goes on as they say; the user can change them at any time.
 **A project that already has a tracker**: before the first issue, fit its standards: project, issue type, mandatory
 fields, components and labels, title and description format, workflow states and their meaning, who is assignee and
 reporter, how a fix is linked (comment, field, link to a version), when an issue may be closed. Read first what the
-project already says (`CLAUDE.md`, project skills or docs, `tracker.*` lines in `.boomi-unit-testing`) and a few
+project already says (`CLAUDE.md`, `AGENTS.md`, Cursor rules, project skills or docs, `tracker.*` lines in `.boomi-unit-testing`) and a few
 existing issues; then interview the user (AskUserQuestion, a few questions at a time) only on what is still missing
 or unclear. Record the answers in `.boomi-unit-testing` (`tracker.*` lines) so the next sessions follow them without
 asking again.

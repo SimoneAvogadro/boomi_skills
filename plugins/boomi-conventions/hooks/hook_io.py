@@ -13,12 +13,18 @@ when the payload has cursor_version. In Cursor mode:
   - the texts name skills without the plugin prefix (Cursor skills have none).
 In Claude Code mode nothing changes: no objection is no output.
 
-BOOMI_HOOK_DEBUG=<file>: every hook appends the raw payload it received, one JSON line per call. It is how the
-payload shapes Cursor does not document (the Write tool's tool_input) are checked on a real Cursor.
+Debug dump: every hook appends the raw payload it received, one JSON line per call, to the file named by
+BOOMI_HOOK_DEBUG or, without the variable, to hook-debug.jsonl in the user-level settings directory
+(~/.config/boomi-skills/) when that file exists; create it to switch the dump on, delete it to switch it off.
+It is how the payload shapes Cursor does not document (the Write tool's tool_input) are checked on a real Cursor.
 """
 import json
 import os
 import sys
+
+from workflow_settings import user_file
+
+DEBUG_FILE = "hook-debug.jsonl"
 
 NO_OBJECTION = {"permission": "allow"}
 CURSOR_FLAG = "--cursor"
@@ -71,10 +77,12 @@ def _cwd(data, cursor):
 
 
 def _dump(raw, argv):
-    path = os.environ.get("BOOMI_HOOK_DEBUG")
-    if not path:
-        return
     try:
+        path = os.environ.get("BOOMI_HOOK_DEBUG")
+        if not path:
+            path = os.path.join(os.path.dirname(user_file()), DEBUG_FILE)
+            if not os.path.isfile(path):
+                return
         with open(path, "a", encoding="utf-8") as f:
             f.write(json.dumps({"hook": os.path.basename(argv[0]), "argv": argv[1:], "payload": raw}) + "\n")
     except OSError:
