@@ -88,8 +88,9 @@ jq -s 'add // []' "$pages" > "$OUT/deployed_packages.json"
 echo ">> Active deployments: $(jq 'length' "$OUT/deployed_packages.json")"
 
 # 3) Manifest of each deployed package
-mapfile -t PKGS < <(jq -r '.[].packageId' "$OUT/deployed_packages.json" | sort -u)
-for p in "${PKGS[@]}"; do
+PKGS=()   # filled by a read loop: macOS has bash 3.2
+while IFS= read -r p; do PKGS+=("$p"); done < <(jq -r '.[].packageId' "$OUT/deployed_packages.json" | sort -u)
+for p in ${PKGS[@]+"${PKGS[@]}"}; do
   f="$OUT/manifests/$p.json"
   [[ -s "$f" ]] && continue
   api_read GET "PackagedComponentManifest/$p"

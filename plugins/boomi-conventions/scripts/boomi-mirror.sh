@@ -91,20 +91,23 @@ fi
 [[ -z "$FOLDER" || ${#IDS[@]} -eq 0 ]] || die "Use either componentIds or --folder, not both"
 [[ "$REASON" != *$'\n'* ]] || die "--reason must be a single line"
 is_uuid() { [[ "$1" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; }
-# Requested versions per component (sparse mode): REQ[<cid>]="v1,v2"
-declare -A REQ=()
+# Requested versions per component (sparse mode): one "<cid><TAB><v1,v2>" line per request, read by requested_versions.
+# (Plain strings and read loops instead of associative arrays and mapfile: macOS has bash 3.2.)
+REQ=""
+requested_versions() { printf '%s' "$REQ" | awk -F'\t' -v id="$1" '$1 == id {printf "%s%s", sep, $2; sep = ","}'; }
 PLAIN_IDS=()
-for id in "${IDS[@]}"; do
+for id in ${IDS[@]+"${IDS[@]}"}; do
   if [[ "$id" == *@* ]]; then
     $SPARSE || die "'$id': <componentId>@<versions> needs --sparse"
     vs="${id#*@}"; id="${id%%@*}"
     [[ "$vs" =~ ^[0-9]+(,[0-9]+)*$ ]] || die "Bad version list in '$id@$vs'"
-    REQ[$id]="${REQ[$id]:+${REQ[$id]},}$vs"
+    REQ+="${id}"$'\t'"${vs}"$'\n'
   fi
   is_uuid "$id" || die "Not a valid componentId: '$id'"
   PLAIN_IDS+=("$id")
 done
-mapfile -t IDS < <(printf '%s\n' "${PLAIN_IDS[@]}" | awk 'NF && !seen[$0]++')
+IDS=()
+while IFS= read -r id; do IDS+=("$id"); done < <(printf '%s\n' ${PLAIN_IDS[@]+"${PLAIN_IDS[@]}"} | awk 'NF && !seen[$0]++')
 
 # --- Preconditions ---
 cd "$PROJECT_ROOT"   # the skill scripts read ./.env and write to ./active-development
@@ -157,10 +160,11 @@ if [[ -n "$FOLDER" ]]; then
   echo "$out" | sed 's/^/   /'
   inv=$(echo "$out" | sed -n 's/^Found .* → \(active-development\/inventories\/component_search_[0-9_]*\.json\)$/\1/p' | tail -1)
   [[ -n "$inv" && -f "$inv" ]] || die "Could not find the component-search output"
-  mapfile -t IDS < <(jq -r '.records[] | select(.deleted != true) | .componentId' "$inv" | sort -u)
+  IDS=()
+  while IFS= read -r id; do IDS+=("$id"); done < <(jq -r '.records[] | select(.deleted != true) | .componentId' "$inv" | sort -u)
   remove_side_effect "$inv" "active-development/inventories" '^component_search_[0-9_]+\.json$'
   [[ ${#IDS[@]} -gt 0 ]] || die "No components in folder '$FOLDER'"
-  for id in "${IDS[@]}"; do
+  for id in ${IDS[@]+"${IDS[@]}"}; do
     is_uuid "$id" || die "Invalid componentId in the search result: '$id'"
   done
   info "${#IDS[@]} components to check"
@@ -186,7 +190,7 @@ update_manifest() {
 }
 
 total_new=0
-for cid in "${IDS[@]}"; do
+for cid in ${IDS[@]+"${IDS[@]}"}; do
   # 1) Version list (read-only metadata)
   out=$(bash "${SKILL_SCRIPTS}/boomi-version-history.sh" --component-id "$cid")
   hist=$(echo "$out" | sed -n 's/^Raw JSON: \(active-development\/inventories\/version_history_[0-9_]*\.json\)$/\1/p' | tail -1)
@@ -201,7 +205,7 @@ for cid in "${IDS[@]}"; do
   rel="${ctype}/${cid}.xml"
   have=$(mirrored_max_version "$rel")
   if $SPARSE; then
-    req_json=$(jq -cn --arg r "${REQ[$cid]:-}" '$r | split(",") | map(select(. != "") | tonumber)')
+    req_json=$(jq -cn --arg r "$(requested_versions "$cid")" '$r | split(",") | map(select(. != "") | tonumber)')
     # Requested versions not on the remote, or older than the mirror head and missing: warn only.
     for v in $(jq -r '.[]' <<<"$req_json"); do
       if ! jq -e --argjson v "$v" 'any(.[]; .version == $v)' <<<"$versions_json" >/dev/null; then
